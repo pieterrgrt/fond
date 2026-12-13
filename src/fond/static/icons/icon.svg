@@ -1,11 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#9b3a16"/>
-  <g id="merk">
-    <g transform="rotate(-5 256 256)" fill="none" stroke="#fffaf0" stroke-width="66" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M178 400 C 170 320, 172 220, 186 128"/>
-      <path d="M176 134 C 240 118, 300 120, 362 132"/>
-      <path d="M182 264 C 224 254, 268 254, 310 262"/>
-    </g>
-    <circle cx="366" cy="388" r="30" fill="#f2dac8"/>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Fond"><title>Fond</title><rect x="0" y="0" width="256" height="256" rx="60" fill="#9b3a16"/><g transform="translate(33.28 33.28) scale(0.74)"><g fill="#f5eee1"><path d="M114 176V96C114 62 136 40 170 40H186V68H172C152 68 142 78 142 98V176Z"/><rect x="82" y="104" width="92" height="22"/><path d="M76 172H196A60 60 0 0 1 76 172Z"/></g></g></svg>
