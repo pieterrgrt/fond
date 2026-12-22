@@ -416,6 +416,8 @@ def test_eigenaar_van_voor_de_accounts(tmp_path, wachtwoord_hash):
 def test_pwa_bestanden_openbaar(client):
     assert client.get("/sw.js").status_code == 200
     assert client.get("/manifest.webmanifest").json()["short_name"] == "Fond"
+    icoon = client.get("/favicon.ico", follow_redirects=False)
+    assert icoon.headers["content-type"] == "image/x-icon"
     assert client.get("/offline").status_code == 200
     # Maar de lijst met lessen niet.
     assert client.get("/offline.json", follow_redirects=False).status_code == 303

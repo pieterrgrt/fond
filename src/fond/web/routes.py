@@ -747,6 +747,11 @@ def manifest():
     return FileResponse(STATIC / "manifest.webmanifest", media_type="application/manifest+json")
 
 
+@router.get("/favicon.ico", include_in_schema=False)
+def favicon():
+    return FileResponse(STATIC / "icons" / "favicon.ico", media_type="image/x-icon")
+
+
 @router.get("/offline.json")
 def offline_lijst(cat: Cat, sessie: Db, ik: Ik):
     """Alle pagina's die de service worker vooraf bewaart, zodat ze offline werken:

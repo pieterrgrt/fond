@@ -22,6 +22,7 @@ OPENBAAR = {
     "/aanmelden",
     "/sw.js",
     "/manifest.webmanifest",
+    "/favicon.ico",
     "/gezond",
     "/health",
     "/offline",
