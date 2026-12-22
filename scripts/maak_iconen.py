@@ -1,44 +1,31 @@
-"""Maakt de PNG-iconen voor de PWA uit het SVG-icoon.
+"""Maakt de PNG-iconen uit het SVG-icoon (nodig: rsvg-convert).
 
-Eenmalig nodig (de PNG's staan in git). Vereist Playwright met Chromium:
-    uv run --with playwright python scripts/maak_iconen.py
-(Zet CHROMIUM=/pad/naar/chrome als Playwright zijn eigen browser niet vindt.)
+Draaien: python3 scripts/maak_iconen.py
+De PNG's staan in git; alleen opnieuw draaien als het SVG-icoon verandert.
 """
 
-import os
+import subprocess
 from pathlib import Path
 
-from playwright.sync_api import sync_playwright
-
-STATIC = Path(__file__).resolve().parents[1] / "src" / "fond" / "static"
-SVG = (STATIC / "icons" / "icon.svg").read_text()
+MAP = Path(__file__).resolve().parents[1] / "src" / "fond" / "static" / "icons"
+SVG = (MAP / "icon.svg").read_text()
 
 
-def html(maat: int, maskable: bool) -> str:
-    # Maskable: Android snijdt het icoon bij tot een cirkel of druppel, dus het merk
-    # moet binnen de middelste 80% blijven en de achtergrond moet tot de rand lopen.
-    svg = SVG.replace("<svg ", f'<svg width="{maat}" height="{maat}" ', 1)
-    if maskable:
-        svg = svg.replace('rx="112"', 'rx="0"', 1).replace(
-            '<g id="merk">',
-            '<g id="merk" transform="translate(256 256) scale(0.78) translate(-256 -256)">',
-            1,
-        )
-    stijl = "html, body { margin: 0; background: transparent; }"
-    return f"<html><head><style>{stijl}</style></head><body>{svg}</body></html>"
+def variant(vol: bool, schaal: float) -> str:
+    """vol: vierkant tot de rand (iOS en Android ronden zelf af); schaal: voor maskable."""
+    svg = SVG.replace('rx="60"', 'rx="0"', 1) if vol else SVG
+    if schaal != 1:
+        maat = f"translate(128 128) scale({schaal}) translate(-128 -128)"
+        svg = svg.replace('<g id="merk">', f'<g id="merk" transform="{maat}">', 1)
+    return svg
 
 
-with sync_playwright() as p:
-    browser = p.chromium.launch(executable_path=os.environ.get("CHROMIUM") or None)
-    for naam, maat, maskable in [
-        ("icon-192.png", 192, False),
-        ("icon-512.png", 512, False),
-        ("icon-maskable-512.png", 512, True),
-        ("apple-touch-icon.png", 180, True),
-    ]:
-        pagina = browser.new_page(viewport={"width": maat, "height": maat})
-        pagina.set_content(html(maat, maskable))
-        pagina.wait_for_timeout(300)
-        pagina.locator("svg").screenshot(path=STATIC / "icons" / naam, omit_background=True)
-        print("gemaakt:", naam)
-    browser.close()
+for naam, maat, vol, schaal in [
+    ("apple-touch-icon.png", 180, True, 1),
+    ("icon-192.png", 192, False, 1),
+    ("icon-512.png", 512, False, 1),
+    ("icon-maskable-512.png", 512, True, 0.8),
+]:
+    opdracht = ["rsvg-convert", "-w", str(maat), "-h", str(maat), "-o", str(MAP / naam)]
+    subprocess.run(opdracht, input=variant(vol, schaal).encode(), check=True)
+    print("gemaakt:", naam)
